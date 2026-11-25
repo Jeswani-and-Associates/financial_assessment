@@ -1,0 +1,43 @@
+
+/* Minimal Corporate Theme */
+
+:root {
+    --fa-background: #F3F6F9;
+    --fa-text: #253746;
+    --fa-heading: #173B57;
+    --fa-font: "Inter", "Segoe UI", sans-serif;
+}
+
+/* Main application background */
+body,
+.layout-main-section,
+.workspace {
+    background-color: var(--fa-background) !important;
+    color: var(--fa-text);
+}
+
+/* Font across the application */
+body,
+button,
+input,
+select,
+textarea {
+    font-family: var(--fa-font) !important;
+}
+
+/* Workspace headings */
+.workspace h1,
+.workspace h2,
+.workspace h3,
+.page-head h3 {
+    color: var(--fa-heading);
+    font-weight: 600;
+}
+
+/* General text */
+.workspace,
+.form-section,
+.form-control,
+.list-row {
+    color: var(--fa-text);
+}

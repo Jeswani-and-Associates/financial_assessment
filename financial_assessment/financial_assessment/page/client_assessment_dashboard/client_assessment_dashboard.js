@@ -401,6 +401,155 @@ function render_assessment_table(data, windowOrder) {
     });
 
 
+    // =====================================================
+    // Print Report Click Event
+    // =====================================================
+
+    tbody.off("click", ".print-report-btn").on(
+        "click",
+        ".print-report-btn",
+        function (e) {
+
+            e.preventDefault();
+
+            const client_id = $(this).data("client");
+
+            if (!client_id) return;
+
+            const printWindow = window.open("about:blank", "_blank");
+
+            if (!printWindow) {
+                frappe.msgprint({
+                    title: __("Popup Blocked"),
+                    message: __("Please allow popups to print the report."),
+                    indicator: "orange"
+                });
+                return;
+            }
+
+            frappe.call({
+                method:
+                    "financial_assessment.utils.role_management.can_print_assessment_report",
+
+                args: {
+                    client_name: client_id
+                },
+
+                callback: function (r) {
+
+                    if (r.message !== true) {
+
+                        printWindow.close();
+
+                        frappe.msgprint({
+                            title: __("Access Denied"),
+                            message: __("You do not have permission to print this report."),
+                            indicator: "red"
+                        });
+
+                        return;
+                    }
+
+                    const url =
+                        "/printview" +
+                        "?doctype=" + encodeURIComponent("Client Information") +
+                        "&name=" + encodeURIComponent(client_id) +
+                        "&format=" + encodeURIComponent("Financial Assessment Report") +
+                        "&no_letterhead=0";
+
+                    printWindow.location.href = url;
+                },
+
+                error: function () {
+
+                    printWindow.close();
+
+                    frappe.msgprint({
+                        title: __("Access Denied"),
+                        message: __("Unable to verify print permission."),
+                        indicator: "red"
+                    });
+                }
+            });
+        }
+    );
+
+
+    // =====================================================
+    // Send Report Email Click Event
+    // =====================================================
+
+    tbody.off("click", ".send-report-email-btn").on(
+        "click",
+        ".send-report-email-btn",
+        function (e) {
+
+            e.preventDefault();
+
+            const client_id = $(this).data("client");
+
+            if (!client_id) return;
+
+            frappe.confirm(
+                __("Are you sure you want to send the Financial Assessment Report to this client?"),
+
+                function () {
+
+                    frappe.call({
+
+                        method:
+                            "financial_assessment.financial_assessment.page.client_assessment_dashboard.client_assessment_dashboard.send_client_assessment_report_email",
+
+                        args: {
+                            client_name: client_id
+                        },
+
+                        freeze: true,
+
+                        freeze_message: __("Generating and sending assessment report..."),
+
+                        callback: function (r) {
+
+                            if (r.message && r.message.success) {
+
+                                frappe.msgprint({
+                                    title: __("Email Sent"),
+                                    message: r.message.message,
+                                    indicator: "green"
+                                });
+
+                            } else {
+
+                                frappe.msgprint({
+                                    title: __("Email Failed"),
+                                    message: r.message
+                                        ? r.message.message
+                                        : __("Unable to send the assessment report."),
+                                    indicator: "red"
+                                });
+
+                            }
+                        },
+
+                        error: function () {
+
+                            frappe.msgprint({
+                                title: __("Email Failed"),
+                                message: __("An error occurred while sending the assessment report."),
+                                indicator: "red"
+                            });
+
+                        }
+
+                    });
+
+                }
+            );
+        }
+    );
+
+
+
     // Bind click events for "Not Started" badges
 
     tbody.off("click", ".print-report-btn").on(
@@ -584,8 +733,9 @@ function render_status_cell(row, fieldname, statusMap, windowOrder) {
 ========================================================= */
 
 
+
 function render_report_cell(row) {
-    // Do not show the print button when permission is denied.
+
     if (!row.name || row.can_print_report !== true) {
         return `
             <td class="action-cell report-cell">-</td>
@@ -594,34 +744,77 @@ function render_report_cell(row) {
 
     return `
         <td class="action-cell report-cell">
-            <button
-                type="button"
-                class="btn btn-xs btn-default print-report-btn"
-                data-client="${frappe.utils.escape_html(row.name)}"
-                title="Print Report"
-                aria-label="Print Report"
-                style="display: inline-flex; align-items: center; gap: 4px;"
-            >
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
+
+            <div style="
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+            ">
+
+                <!-- Print Report -->
+                <button
+                    type="button"
+                    class="btn btn-xs btn-default print-report-btn"
+                    data-client="${frappe.utils.escape_html(row.name)}"
+                    title="Print Report"
+                    aria-label="Print Report"
                 >
-                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                    <rect x="6" y="14" width="12" height="8"></rect>
-                </svg>
-            </button>
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                        <rect x="6" y="14" width="12" height="8"></rect>
+                    </svg>
+                </button>
+
+                <!-- Send Email -->
+                <button
+                    type="button"
+                    class="btn btn-xs send-report-email-btn"
+                    data-client="${frappe.utils.escape_html(row.name)}"
+                    title="Send Report by Email"
+                    aria-label="Send Report by Email"
+                    style="
+                        background-color: #e8f5e9;
+                        color: #198754;
+                        border: 1px solid #c3e6cb;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                    "
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                        <path d="m22 7-10 6L2 7"></path>
+                    </svg>
+                </button>
+
+            </div>
+
         </td>
     `;
 }
+
 
 
 /* =========================================================

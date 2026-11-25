@@ -28,6 +28,11 @@ add_to_apps_screen = [
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/financial_assessment/css/financial_assessment.css"
+
+# app_include_css = [
+#     "/assets/financial_assessment/css/custom_theme.css"
+# ]
+
 # app_include_js = "/assets/financial_assessment/js/financial_assessment.js"
 
 # include js, css files in header of web template
@@ -340,6 +345,12 @@ fixtures = [
                 "Financial Assessment Users",
                 "Testing"
             ]]
+        ]
+    },
+    {
+        "dt": "Web Page",
+        "filters": [
+            ["name", "=", "Financial Assessment"]
         ]
     }
 ]

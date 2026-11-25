@@ -145,3 +145,132 @@ def get_client_assessment_status(
             for _, fieldname in ASSESSMENT_WINDOWS
         ],
     }
+
+
+@frappe.whitelist()
+def send_client_assessment_report_email(client_name):
+
+    if not client_name:
+        frappe.throw("Client Information is required.")
+
+    # -----------------------------------------------------
+    # 1. Check report permission
+    # -----------------------------------------------------
+
+    can_send_report = frappe.get_attr(
+        "financial_assessment.utils.role_management.can_print_assessment_report"
+    )(
+        client_name=client_name
+    )
+
+    if can_send_report is not True:
+        frappe.throw(
+            "You do not have permission to send this assessment report."
+        )
+
+    # -----------------------------------------------------
+    # 2. Fetch Client Information
+    # -----------------------------------------------------
+
+    if not frappe.db.exists("Client Information", client_name):
+        frappe.throw("Client Information record does not exist.")
+
+    client = frappe.get_doc(
+        "Client Information",
+        client_name
+    )
+
+    # -----------------------------------------------------
+    # 3. Get Client Email Address
+    # -----------------------------------------------------
+
+    email_address = client.get("email_address")
+
+    if not email_address:
+        frappe.throw(
+            "Email address is not available for this client."
+        )
+
+    email_address = frappe.utils.validate_email_address(
+        email_address
+    )
+
+    if not email_address:
+        frappe.throw(
+            "Please provide a valid email address for this client."
+        )
+
+    # -----------------------------------------------------
+    # 4. Generate Financial Assessment PDF
+    # -----------------------------------------------------
+
+    print_format = "Financial Assessment Report"
+
+    pdf_content = frappe.get_print(
+        doctype="Client Information",
+        name=client_name,
+        print_format=print_format,
+        as_pdf=True,
+        no_letterhead=0
+    )
+
+    if not pdf_content:
+        frappe.throw(
+            "Unable to generate the Financial Assessment Report PDF."
+        )
+
+    # -----------------------------------------------------
+    # 5. Prepare Email
+    # -----------------------------------------------------
+
+    client_name_display = (
+        client.get("client_full_name_entity_name")
+        or client_name
+    )
+
+    subject = "Financial Assessment Report"
+
+    message = f"""
+        <p>Dear {frappe.utils.escape_html(client_name_display)},</p>
+
+        <p>
+            Please find attached your Financial Assessment Report
+            for your reference.
+        </p>
+
+        <p>
+            If you have any questions or require further clarification,
+            please feel free to contact us.
+        </p>
+
+        <p>Regards,<br>
+        Financial Assessment Team</p>
+    """
+
+    # -----------------------------------------------------
+    # 6. Send Email With PDF Attachment
+    # -----------------------------------------------------
+
+    frappe.sendmail(
+        recipients=[email_address],
+        subject=subject,
+        message=message,
+        attachments=[
+            {
+                "fname": f"{client_name}_Financial_Assessment_Report.pdf",
+                "fcontent": pdf_content
+            }
+        ],
+        reference_doctype="Client Information",
+        reference_name=client_name,
+        delayed=False
+    )
+
+    return {
+        "success": True,
+        "message": (
+            f"Financial Assessment Report has been sent to "
+            f"{email_address}."
+        )
+    }
+

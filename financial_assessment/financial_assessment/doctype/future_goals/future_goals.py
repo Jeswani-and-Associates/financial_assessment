@@ -49,6 +49,13 @@ class FutureGoals(Document):
                 f"Existing record: <b>{existing_record}</b>"
             )
 
+        # =================================================
+        # VALIDATE CHILD ROWS AND CALCULATE VALUES
+        # =================================================
+
+        for row in self.future_goal_based_financial_planning_matrix_child:
+            row.run_method("validate")    
+
 
         # =================================================
         # CALCULATE TOTALS
