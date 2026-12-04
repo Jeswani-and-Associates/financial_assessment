@@ -559,7 +559,53 @@ def _save_public_assessment_doc(
         "success": True,
         "name": doc.name,
         "message": message,
-    }    
+    } 
+
+@frappe.whitelist(allow_guest=True)
+def get_saved_income_and_expenses(identifier=None):
+
+    if not identifier:
+        frappe.throw("Client Information identifier is required.")
+
+    # Verify Client Information exists.
+    if not frappe.db.exists("Client Information", identifier):
+        return {
+            "exists": False,
+            "data": None
+        }
+
+    # Find the Income And Expenses document.
+    existing_records = frappe.get_all(
+        "Income And Expenses",
+        filters={
+            "identifier": identifier
+        },
+        pluck="name",
+        limit_page_length=2
+    )
+
+    # Prevent ambiguous retrieval if duplicates exist.
+    if len(existing_records) > 1:
+        frappe.throw(
+            "Multiple Income And Expenses records exist "
+            "for this Client Information."
+        )
+
+    if not existing_records:
+        return {
+            "exists": False,
+            "data": None
+        }
+
+    doc = frappe.get_doc(
+        "Income And Expenses",
+        existing_records[0]
+    )
+
+    return {
+        "exists": True,
+        "data": doc.as_dict()
+    }       
 
 
 @frappe.whitelist(allow_guest=True)
@@ -803,6 +849,50 @@ def save_income_and_expenses(data=None):
     #     "name": doc.name,
     #     "message": "Income & Expenses saved successfully."
     # }
+
+
+@frappe.whitelist(allow_guest=True)
+def get_saved_assets_and_investments(identifier=None):
+
+    if not identifier:
+        frappe.throw("Client Information identifier is required.")
+
+    # Apply the same public record-access validation
+    # used by your existing public assessment APIs.
+
+    if not frappe.db.exists("Client Information", identifier):
+        return {
+            "exists": False,
+            "data": None
+        }
+
+    existing_records = frappe.get_all(
+        "Assets And Investments",
+        filters={"identifier": identifier},
+        pluck="name",
+        limit_page_length=2
+    )
+
+    if len(existing_records) > 1:
+        frappe.throw(
+            "Multiple Assets & Investments records found."
+        )
+
+    if not existing_records:
+        return {
+            "exists": False,
+            "data": None
+        }
+
+    doc = frappe.get_doc(
+        "Assets And Investments",
+        existing_records[0]
+    )
+
+    return {
+        "exists": True,
+        "data": doc.as_dict()
+    }
 
 
 @frappe.whitelist(allow_guest=True)
@@ -1726,6 +1816,93 @@ def _validate_public_assessment_rows(
         validated_rows.append(validated_row)
 
     return validated_rows
+
+
+def _get_saved_public_assessment_doc(doctype, identifier):
+
+    if not identifier:
+        frappe.throw("Client Information identifier is required.")
+
+    if not frappe.db.exists("Client Information", identifier):
+        return None
+
+    # IMPORTANT:
+    # Apply your existing public record-access / ownership
+    # validation here before returning financial information.
+
+    records = frappe.get_all(
+        doctype,
+        filters={"identifier": identifier},
+        pluck="name",
+        limit_page_length=2
+    )
+
+    if len(records) > 1:
+        frappe.throw(
+            "Multiple " + doctype + " records found for this Client Information."
+        )
+
+    if not records:
+        return None
+
+    return frappe.get_doc(doctype, records[0])
+
+@frappe.whitelist(allow_guest=True)
+def get_saved_loans_and_liabilities(identifier=None):
+
+    doc = _get_saved_public_assessment_doc(
+        "Loans And Liabilities",
+        identifier
+    )
+
+    if not doc:
+        return {
+            "exists": False,
+            "data": None
+        }
+
+    return {
+        "exists": True,
+        "data": doc.as_dict()
+    }
+
+@frappe.whitelist(allow_guest=True)
+def get_saved_insurance_coverage(identifier=None):
+
+    doc = _get_saved_public_assessment_doc(
+        "Insurance Coverage",
+        identifier
+    )
+
+    if not doc:
+        return {
+            "exists": False,
+            "data": None
+        }
+
+    return {
+        "exists": True,
+        "data": doc.as_dict()
+    }
+
+@frappe.whitelist(allow_guest=True)
+def get_saved_future_goals(identifier=None):
+
+    doc = _get_saved_public_assessment_doc(
+        "Future Goals",
+        identifier
+    )
+
+    if not doc:
+        return {
+            "exists": False,
+            "data": None
+        }
+
+    return {
+        "exists": True,
+        "data": doc.as_dict()
+    }
 
 
 
@@ -2748,6 +2925,28 @@ def get_existing_client_assessment(
 
         "message": "Existing assessment data retrieved successfully."
 
+    }
+
+@frappe.whitelist(allow_guest=True)
+def get_saved_client_information(identifier=None):
+
+    if not identifier:
+        frappe.throw("Client Information identifier is required.")
+
+    # Apply the same record-access validation used by
+    # your existing public save API before fetching the document.
+
+    if not frappe.db.exists("Client Information", identifier):
+        return {
+            "exists": False,
+            "data": None
+        }
+
+    doc = frappe.get_doc("Client Information", identifier)
+
+    return {
+        "exists": True,
+        "data": doc.as_dict()
     }
 
 
