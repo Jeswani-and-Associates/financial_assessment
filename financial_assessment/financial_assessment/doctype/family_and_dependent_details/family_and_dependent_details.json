@@ -24,58 +24,59 @@
   {
    "fieldname": "member",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Member",
-   "options": "Family And Dependent Master",
-   "in_list_view": 1
+   "options": "Family And Dependent Master"
   },
   {
    "fieldname": "full_name",
    "fieldtype": "Data",
-   "label": "Full Name",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "label": "Full Name"
   },
   {
    "fieldname": "relation",
    "fieldtype": "Data",
-   "label": "Relation",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "label": "Relation"
   },
   {
    "fieldname": "age",
    "fieldtype": "Int",
+   "in_list_view": 1,
    "label": "Age",
-   "in_list_view": 1
+   "non_negative": 1
   },
   {
    "fieldname": "occupation",
    "fieldtype": "Data",
-   "label": "Occupation",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "label": "Occupation"
   },
   {
    "fieldname": "annual_income",
    "fieldtype": "Int",
+   "in_list_view": 1,
    "label": "Annual Income",
-   "non_negative": 1,
-   "in_list_view": 1
+   "non_negative": 1
   },
   {
    "fieldname": "dependent",
    "fieldtype": "Data",
-   "label": "Dependent",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "label": "Dependent"
   },
   {
    "fieldname": "health_conditions",
    "fieldtype": "Data",
-   "label": "Health Conditions",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "label": "Health Conditions"
   },
   {
    "fieldname": "remarks",
    "fieldtype": "Long Text",
-   "label": "Remarks",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "label": "Remarks"
   },
   {
    "fieldname": "column_break1",
@@ -94,7 +95,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-09-07 10:08:10.051684",
+ "modified": "2026-12-04 19:04:38.435592",
  "modified_by": "Administrator",
  "module": "Financial Assessment",
  "name": "Family And Dependent Details",

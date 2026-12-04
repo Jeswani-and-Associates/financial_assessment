@@ -2213,12 +2213,12 @@ def save_insurance_coverage(data=None):
             "annual_premium": "Annual Premium",
         },
 
+        # FIX: "insurer" removed from link_fields because it is a
+        # Data field in this child table (not a Link like in the
+        # Health Insurance table).
         link_fields={
             "type_of_insurance":
                 "Insurance Coverage Type of Insurance",
-
-            "insurer":
-                "Insurance Coverage Insurer Master",
         },
 
         date_fields={
@@ -2277,7 +2277,6 @@ def save_insurance_coverage(data=None):
         is_new,
         "Insurance Coverage"
     )
-
 
 
 @frappe.whitelist(allow_guest=True)
