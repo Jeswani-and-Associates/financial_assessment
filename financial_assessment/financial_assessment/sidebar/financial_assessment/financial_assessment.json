@@ -348,10 +348,10 @@
    "open_in_new_tab": 1,
    "show_arrow": 0,
    "type": "Link",
-   "url": "http://169.58.47.96:8001/financial-assessment"
+   "url": "https://jeseensfinserv.frappe.cloud/financial-assessment"
   }
  ],
- "modified": "2026-12-04 20:43:40.026340",
+ "modified": "2026-12-05 12:20:29.250615",
  "modified_by": "Administrator",
  "module": "Financial Assessment",
  "name": "Financial Assessment",
