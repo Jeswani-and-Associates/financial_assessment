@@ -1,0 +1,444 @@
+/* ==========================================
+   FINANCIAL ASSESSMENT - LOGIN PAGE
+   Jeseens Finserv brand theme
+   Drop-in replacement: same class names as before
+========================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Raleway:wght@600;700;800&display=swap");
+
+/* ---------- Design tokens ---------- */
+
+.fa-login-shell {
+    --fa-ink: #072c4a;
+    /* deepest navy, text on gold */
+    --fa-navy: #0a3d63;
+    /* brand panel base */
+    --fa-navy-2: #0d4f7c;
+    /* brand panel highlight, links */
+    --fa-gold: #f5b301;
+    /* brand accent */
+    --fa-gold-dark: #dd9f00;
+    --fa-heading: #0a3558;
+    --fa-text: #3a4d63;
+    --fa-muted: #6d7d90;
+    --fa-border: #d8e1eb;
+    --fa-field: #f6f9fc;
+    --fa-focus: rgba(13, 79, 124, 0.20);
+    --fa-font-head: "Raleway", "Segoe UI", system-ui, sans-serif;
+    --fa-font-body: "Poppins", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+/* ---------- Page ---------- */
+
+body:has(.fa-login-shell) {
+    background:
+        radial-gradient(900px 480px at 6% -10%, rgba(13, 79, 124, 0.12), transparent 60%),
+        radial-gradient(700px 400px at 100% 110%, rgba(245, 179, 1, 0.12), transparent 60%),
+        #f3f6fa !important;
+    min-height: 100vh;
+}
+
+/* ---------- Main layout ---------- */
+
+.fa-login-shell {
+    width: min(1120px, calc(100% - 48px));
+    min-height: 660px;
+    margin: 48px auto;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    background: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    font-family: var(--fa-font-body);
+    box-shadow:
+        0 1px 2px rgba(7, 44, 74, 0.06),
+        0 24px 64px -16px rgba(7, 44, 74, 0.28);
+}
+
+.fa-login-shell *,
+.fa-login-shell *::before,
+.fa-login-shell *::after {
+    box-sizing: border-box;
+}
+
+/* ---------- Left branding panel ---------- */
+
+.fa-login-brand-panel {
+    /* diagonal cable lines echo the bridge photo on the main website */
+    background:
+        repeating-linear-gradient(115deg,
+            rgba(255, 255, 255, 0.05) 0,
+            rgba(255, 255, 255, 0.05) 1px,
+            transparent 1px,
+            transparent 46px),
+        linear-gradient(155deg, var(--fa-ink) 0%, var(--fa-navy) 45%, var(--fa-navy-2) 100%);
+    color: #ffffff;
+    padding: 56px 52px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.fa-login-brand-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(520px 360px at 0% 0%, rgba(90, 170, 230, 0.22), transparent 70%);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.fa-brand-logo {
+    width: 190px;
+    max-height: 64px;
+    object-fit: contain;
+    object-position: left center;
+}
+
+.fa-brand-content {
+    position: relative;
+    z-index: 2;
+}
+
+/* gold rule: the one accent on this panel */
+.fa-brand-content::before {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--fa-gold);
+    margin-bottom: 28px;
+}
+
+.fa-brand-content h1 {
+    color: #ffffff;
+    font-family: var(--fa-font-head);
+    font-size: clamp(30px, 3.4vw, 42px);
+    line-height: 1.18;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0 0 20px;
+    text-wrap: balance;
+}
+
+.fa-brand-content p {
+    color: #cfe0ef;
+    font-size: 15.5px;
+    line-height: 1.8;
+    max-width: 400px;
+    margin: 0;
+}
+
+.fa-brand-decoration {
+    width: 240px;
+    height: 240px;
+    border: 1px solid rgba(245, 179, 1, 0.35);
+    border-radius: 50%;
+    position: absolute;
+    right: -90px;
+    bottom: -80px;
+    z-index: 1;
+    box-shadow:
+        0 0 0 36px rgba(255, 255, 255, 0.03),
+        0 0 0 72px rgba(255, 255, 255, 0.025);
+    pointer-events: none;
+}
+
+.fa-brand-footer {
+    color: #b4c9dc;
+    font-size: 12.5px;
+    line-height: 1.5;
+    position: relative;
+    z-index: 2;
+}
+
+.fa-brand-footer a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* ---------- Right login panel ---------- */
+
+.fa-login-form-panel {
+    padding: 56px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #ffffff;
+    min-width: 0;
+    font-family: var(--fa-font-body);
+}
+
+.fa-login-form-panel .login-content {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    background: transparent;
+    box-shadow: none;
+    border: none;
+}
+
+.fa-login-form-panel .app-logo {
+    max-width: 150px;
+    max-height: 55px;
+    object-fit: contain;
+}
+
+.fa-login-form-panel .page-card-head {
+    margin-bottom: 28px;
+    text-align: left;
+}
+
+.fa-login-form-panel .page-card-head h4 {
+    color: var(--fa-heading) !important;
+    font-family: var(--fa-font-head);
+    font-size: 31px;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+}
+
+.fa-login-form-panel .page-card-subtitle {
+    color: var(--fa-muted) !important;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ---------- Form fields ---------- */
+
+.fa-login-form-panel .form-group,
+.fa-login-form-panel .frappe-control {
+    margin-bottom: 18px;
+}
+
+.fa-login-form-panel label {
+    color: var(--fa-text) !important;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 7px;
+}
+
+.fa-login-form-panel .form-control {
+    min-height: 50px;
+    border: 1px solid var(--fa-border) !important;
+    border-radius: 12px !important;
+    background: var(--fa-field) !important;
+    color: var(--fa-heading);
+    padding: 12px 16px;
+    font-family: var(--fa-font-body);
+    font-size: 14px;
+    box-shadow: none !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.fa-login-form-panel .form-control::placeholder {
+    color: #9badc0;
+}
+
+.fa-login-form-panel .form-control:hover {
+    border-color: #b7c7d8 !important;
+}
+
+.fa-login-form-panel .form-control:focus {
+    border-color: var(--fa-navy-2) !important;
+    background: #ffffff !important;
+    outline: none;
+    box-shadow: 0 0 0 4px var(--fa-focus) !important;
+}
+
+/* ---------- Buttons: gold pill, as on the main website ---------- */
+
+.fa-login-form-panel .es-button[data-variant="solid"] {
+    width: 100%;
+    min-height: 50px;
+    background: var(--fa-gold) !important;
+    border: none !important;
+    border-radius: 999px !important;
+    /* navy text keeps contrast readable on gold */
+    color: var(--fa-ink) !important;
+    font-family: var(--fa-font-body);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: 0 8px 18px -8px rgba(221, 159, 0, 0.75);
+    transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fa-login-form-panel .es-button[data-variant="solid"]:hover {
+    background: var(--fa-gold-dark) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -10px rgba(221, 159, 0, 0.85);
+}
+
+.fa-login-form-panel .es-button[data-variant="solid"]:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 10px -6px rgba(221, 159, 0, 0.8);
+}
+
+.fa-login-form-panel .es-button[data-variant="solid"]:focus-visible {
+    outline: 3px solid var(--fa-focus);
+    outline-offset: 3px;
+}
+
+.fa-login-form-panel .es-button[data-variant="solid"]:disabled,
+.fa-login-form-panel .es-button[data-variant="solid"][disabled] {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* ---------- Links ---------- */
+
+.fa-login-form-panel a {
+    color: var(--fa-navy-2);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.fa-login-form-panel a:hover {
+    color: var(--fa-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.fa-login-form-panel a:focus-visible {
+    outline: 3px solid var(--fa-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.fa-login-form-panel .sign-up-message {
+    margin-top: 24px;
+    color: var(--fa-muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Hide duplicate app logo in form area */
+.fa-login-form-panel .page-card-head .app-logo {
+    display: none;
+}
+
+/* ---------- Large tablet ---------- */
+
+@media (max-width: 1000px) {
+    .fa-login-brand-panel {
+        padding: 44px 36px;
+    }
+
+    .fa-login-form-panel {
+        padding: 44px 40px;
+    }
+}
+
+/* ---------- Tablet: stack panels ---------- */
+
+@media (max-width: 800px) {
+    .fa-login-shell {
+        grid-template-columns: 1fr;
+        width: calc(100% - 32px);
+        min-height: auto;
+        margin: 16px auto;
+        border-radius: 20px;
+    }
+
+    .fa-login-brand-panel {
+        min-height: 260px;
+        padding: 36px 32px;
+        gap: 28px;
+    }
+
+    .fa-brand-content h1 {
+        font-size: 30px;
+    }
+
+    .fa-login-form-panel {
+        padding: 40px 32px 44px;
+    }
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 560px) {
+    .fa-login-shell {
+        width: calc(100% - 24px);
+        margin: 12px auto;
+        border-radius: 18px;
+    }
+
+    .fa-login-brand-panel {
+        min-height: 200px;
+        padding: 26px 24px;
+        gap: 20px;
+    }
+
+    .fa-brand-logo {
+        width: 150px;
+        max-height: 48px;
+    }
+
+    .fa-brand-content::before {
+        margin-bottom: 16px;
+    }
+
+    .fa-brand-content h1 {
+        font-size: 24px;
+        margin-bottom: 10px;
+    }
+
+    .fa-brand-content p {
+        font-size: 13.5px;
+        line-height: 1.65;
+    }
+
+    .fa-brand-decoration {
+        width: 130px;
+        height: 130px;
+        right: -50px;
+        bottom: -50px;
+        box-shadow:
+            0 0 0 22px rgba(255, 255, 255, 0.03),
+            0 0 0 44px rgba(255, 255, 255, 0.025);
+    }
+
+    .fa-brand-footer {
+        display: none;
+    }
+
+    .fa-login-form-panel {
+        padding: 32px 22px 36px;
+    }
+
+    .fa-login-form-panel .page-card-head h4 {
+        font-size: 26px;
+    }
+
+    /* 16px prevents iOS from zooming into the field on focus */
+    .fa-login-form-panel .form-control {
+        font-size: 16px;
+    }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .fa-login-form-panel .form-control,
+    .fa-login-form-panel .es-button[data-variant="solid"],
+    .fa-login-form-panel a {
+        transition: none;
+    }
+
+    .fa-login-form-panel .es-button[data-variant="solid"]:hover {
+        transform: none;
+    }
+}
