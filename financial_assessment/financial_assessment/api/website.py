@@ -1,6 +1,12 @@
-
 import frappe
+from frappe.core.doctype.navbar_settings.navbar_settings import get_app_logo
 
+def get_context(context):
+    # Keep your existing context logic here
+
+    context["logo"] = get_app_logo()
+
+    return context
 
 @frappe.whitelist(allow_guest=True)
 def get_client_information_fields():
@@ -2445,26 +2451,20 @@ import frappe
 from frappe.utils import validate_email_address
 
 
+
 @frappe.whitelist(allow_guest=True)
 def send_existing_client_otp(email=None):
-
-    """
-    Send a six-digit OTP to the registered email address
-    of an existing Client Information record.
-    """
 
     if not email:
         frappe.throw("Please enter your email address.")
 
     email = str(email).strip().lower()
 
-    # Validate email format
     if not validate_email_address(email, throw=False):
         frappe.throw("Please enter a valid email address.")
 
     cache = frappe.cache()
 
-    # Generate a consistent cache key without storing the email in the key
     email_hash = hashlib.sha256(
         email.encode("utf-8")
     ).hexdigest()
@@ -2473,122 +2473,81 @@ def send_existing_client_otp(email=None):
     resend_cache_key = f"financial_assessment_otp_resend:{email_hash}"
     hourly_cache_key = f"financial_assessment_otp_hourly:{email_hash}"
 
-    # Resend restriction: 60 seconds
     if cache.get_value(resend_cache_key):
-
         return {
             "success": False,
             "message": "Please wait 60 seconds before requesting another OTP."
         }
 
-    # Maximum 5 OTP requests per hour
     hourly_count = cache.get_value(hourly_cache_key) or 0
 
-    if int(hourly_count) >= 5:
-
+    if int(hourly_count) >= 50:
         return {
             "success": False,
             "message": "You have reached the OTP request limit. Please try again later."
         }
 
-    # Check whether the email exists in Client Information
-    existing_client = frappe.db.sql(
-        """
-        SELECT name
-        FROM `tabClient Information`
-        WHERE LOWER(email_address) = %s
-        LIMIT 1
-        """,
-        (email,),
-        as_dict=True
+    client_exists = frappe.db.exists(
+        "Client Information",
+        {"email_address": email}
     )
 
-    # Do not reveal whether an email is registered
+    registration_exists = frappe.db.exists(
+        "Register Clients",
+        {"email": email}
+    )
+
     generic_response = {
         "success": True,
         "message": "If this email address is registered, an OTP has been sent."
     }
 
-    if not existing_client:
+    if not client_exists and not registration_exists:
         return generic_response
 
-    # Generate a six-digit OTP
     otp = f"{secrets.randbelow(1000000):06d}"
 
-    # Store only the OTP hash, not the original OTP
     otp_hash = hashlib.sha256(
         f"{email}:{otp}".encode("utf-8")
     ).hexdigest()
 
-    # Send OTP through Frappe email
     try:
-
         frappe.sendmail(
             recipients=[email],
             subject="Financial Assessment - Email Verification OTP",
             message=f"""
                 <div style="font-family: Arial, sans-serif;">
-
-                    <h2 style="color: #163b63;">
-                        Financial Assessment
-                    </h2>
-
-                    <p>
-                        Dear Client,
-                    </p>
-
-                    <p>
-                        We received a request to continue your
-                        existing Financial Assessment.
-                    </p>
-
-                    <p>
-                        Your email verification OTP is:
-                    </p>
-
+                    <h2 style="color: #163b63;">Financial Assessment</h2>
+                    <p>Dear Client,</p>
+                    <p>We received a request to continue your Financial Assessment.</p>
+                    <p>Your email verification OTP is:</p>
                     <h2 style="
                         color: #163b63;
                         letter-spacing: 5px;
                         background: #f1f4f7;
                         padding: 15px;
                         display: inline-block;
-                    ">
-                        {otp}
-                    </h2>
-
-                    <p>
-                        This OTP is valid for 5 minutes.
-                    </p>
-
-                    <p>
-                        Please do not share this OTP with anyone.
-                    </p>
-
-                    <p>
-                        Regards,<br>
-                        Financial Assessment Team
-                    </p>
-
+                    ">{otp}</h2>
+                    <p>This OTP is valid for 5 minutes.</p>
+                    <p>Please do not share your OTP with anyone.</p>
+                    <p>Regards,<br>Financial Assessment Team</p>
                 </div>
             """,
             delayed=False
         )
 
-        # Store OTP hash for 5 minutes
         cache.set_value(
             otp_cache_key,
             otp_hash,
             expires_in_sec=300
         )
 
-        # Resend cooldown for 60 seconds
         cache.set_value(
             resend_cache_key,
             1,
             expires_in_sec=60
         )
 
-        # Update hourly request count
         cache.set_value(
             hourly_cache_key,
             int(hourly_count) + 1,
@@ -2596,7 +2555,6 @@ def send_existing_client_otp(email=None):
         )
 
     except Exception:
-
         frappe.log_error(
             frappe.get_traceback(),
             "Financial Assessment OTP Email Error"
@@ -2607,6 +2565,7 @@ def send_existing_client_otp(email=None):
         )
 
     return generic_response
+
 
 
 @frappe.whitelist(allow_guest=True)
@@ -2707,22 +2666,28 @@ def verify_existing_client_otp(email=None, otp=None):
         }
 
     # Confirm that the email still belongs to an existing client
-    existing_client = frappe.db.sql(
-        """
-        SELECT name
-        FROM `tabClient Information`
-        WHERE LOWER(email_address) = %s
-        LIMIT 1
-        """,
-        (email,),
-        as_dict=True
+        # Confirm that the email exists in either DocType.
+    client_exists = frappe.db.exists(
+        "Client Information",
+        {"email_address": email}
     )
 
-    if not existing_client:
+    registration_exists = frappe.db.exists(
+        "Register Clients",
+        {"email": email}
+    )
+
+    if not client_exists and not registration_exists:
         return {
             "success": False,
             "message": "Unable to verify the client."
         }
+
+    # if not existing_client:
+    #     return {
+    #         "success": False,
+    #         "message": "Unable to verify the client."
+    #     }
 
     # Generate a short-lived verification token
     verification_token = secrets.token_urlsafe(32)
@@ -2784,43 +2749,213 @@ def _get_verified_existing_client_email(verification_token):
     return email
 
 
+
 @frappe.whitelist(allow_guest=True)
 def get_existing_client_assessments(verification_token=None):
 
-    """
-    Retrieve all Client Information records belonging
-    to the verified email address.
-    """
+    import re
+    from frappe.utils import getdate, nowdate
 
     email = _get_verified_existing_client_email(
         verification_token
     )
 
+    # -----------------------------------------
+    # Calculate Current Financial Year
+    # April to March
+    # -----------------------------------------
+
+    today = getdate(nowdate())
+
+    if today.month >= 4:
+        start_year = today.year
+        end_year = today.year + 1
+    else:
+        start_year = today.year - 1
+        end_year = today.year
+
+    def normalize_financial_year(value):
+
+        if not value:
+            return None
+
+        numbers = re.findall(r"\d+", str(value))
+
+        if len(numbers) != 2:
+            return None
+
+        fy_start = int(numbers[0])
+        fy_end = int(numbers[1])
+
+        if fy_end < 100:
+            fy_end = (fy_start // 100) * 100 + fy_end
+
+            if fy_end < fy_start:
+                fy_end += 100
+
+        return f"{fy_start}-{fy_end}"
+
+    current_fy_label = f"FY {start_year}-{end_year}"
+
+    normalized_current_fy = normalize_financial_year(
+        current_fy_label
+    )
+
+    # -----------------------------------------
+    # Find Current Financial Year in Master
+    # -----------------------------------------
+
+    financial_year_records = frappe.get_all(
+        "Financial Year Master",
+        fields=["name", "financial_year_name"]
+    )
+
+    current_fy_record = next(
+        (
+            record for record in financial_year_records
+            if normalize_financial_year(
+                record.financial_year_name
+            ) == normalized_current_fy
+        ),
+        None
+    )
+
+    if not current_fy_record:
+        frappe.throw(
+            f"Financial Year {current_fy_label} not found "
+            "in Financial Year Master."
+        )
+
+    current_fy_value = current_fy_record.name
+
+    # -----------------------------------------
+    # PRIORITY 1: Fetch Client Information
+    # -----------------------------------------
+
     records = frappe.db.sql(
         """
         SELECT
+            ci.name,
+            ci.client_full_name_entity_name,
+            ci.financial_year_of_assessment,
+            fy.financial_year_name,
+            ci.status
+        FROM `tabClient Information` ci
+        LEFT JOIN `tabFinancial Year Master` fy
+            ON fy.name = ci.financial_year_of_assessment
+        WHERE LOWER(ci.email_address) = %s
+        ORDER BY ci.modified DESC
+        """,
+        (email,),
+        as_dict=True
+    )
+
+    if records:
+
+        current_year_records = [
+            record for record in records
+            if (
+                record.financial_year_of_assessment == current_fy_value
+                or normalize_financial_year(
+                    record.financial_year_name
+                ) == normalized_current_fy
+            )
+        ]
+
+        if len(current_year_records) > 1:
+            frappe.throw(
+                f"Multiple Client Information records exist for "
+                f"{current_fy_label}. Please resolve the duplicates."
+            )
+
+        # -----------------------------------------
+        # CASE 1: Current FY record exists
+        # -----------------------------------------
+
+        if current_year_records:
+
+            return {
+                "success": True,
+                "action": "load_existing",
+                "client_information_name": current_year_records[0].name,
+                "current_financial_year": current_fy_value,
+                "current_financial_year_label": current_fy_label,
+                "message": "Current financial year assessment found."
+            }
+
+        # -----------------------------------------
+        # CASE 2: Only older FY records exist
+        # Fetch previous Client Information details
+        # -----------------------------------------
+
+        previous_record_name = records[0].name
+
+        previous_client_information = frappe.get_doc(
+            "Client Information",
+            previous_record_name
+        ).as_dict()
+
+        return {
+            "success": True,
+            "action": "new_current_fy",
+            "email": email,
+            "previous_client_information": previous_client_information,
+            "current_financial_year": current_fy_value,
+            "current_financial_year_label": current_fy_label,
+            "message": (
+                "Previous client details found. "
+                "Please complete your new current financial year assessment."
+            )
+        }
+
+    # -----------------------------------------
+    # PRIORITY 2: Register Clients
+    # Only when Client Information does not exist
+    # -----------------------------------------
+
+    register_records = frappe.db.sql(
+        """
+        SELECT
             name,
-            client_full_name_entity_name,
-            financial_year_of_assessment,
-            status
-        FROM `tabClient Information`
-        WHERE LOWER(email_address) = %s
+            name1,
+            email,
+            mobile_number,
+            whatsapp_mobile_number,
+            is_whatsapp
+        FROM `tabRegister Clients`
+        WHERE LOWER(email) = %s
         ORDER BY modified DESC
         """,
         (email,),
         as_dict=True
     )
 
+    if register_records:
+
+        if len(register_records) > 1:
+            frappe.throw(
+                "Multiple Register Clients records exist for this email."
+            )
+
+        return {
+            "success": True,
+            "action": "new_from_registration",
+            "email": email,
+            "registration": register_records[0],
+            "current_financial_year": current_fy_value,
+            "current_financial_year_label": current_fy_label,
+            "message": "Registration details found."
+        }
+
+    # -----------------------------------------
+    # CASE 4: No records found
+    # -----------------------------------------
+
     return {
         "success": True,
-        "records": records,
-        "message": (
-            "Existing assessments retrieved successfully."
-            if records
-            else "No existing assessments found."
-        )
+        "action": "not_found",
+        "message": "No client records were found for this email address."
     }
-
 
 
 @frappe.whitelist(allow_guest=True)
@@ -2947,6 +3082,162 @@ def get_saved_client_information(identifier=None):
         "exists": True,
         "data": doc.as_dict()
     }
+
+
+@frappe.whitelist(allow_guest=True)
+def register_new_client(data=None):
+    """
+    Public registration API.
+
+    Creates a Register Clients record only.
+    Does not create a Client Information or assessment record.
+    """
+
+    import json
+    import re
+
+    if not data:
+        frappe.throw("Please provide registration details.")
+
+    try:
+        payload = json.loads(data) if isinstance(data, str) else data
+    except (ValueError, TypeError):
+        frappe.throw("Invalid registration data.")
+
+    if not isinstance(payload, dict):
+        frappe.throw("Invalid registration data format.")
+
+    allowed_fields = {
+        "name1",
+        "email",
+        "mobile_number",
+        "is_whatsapp",
+        "whatsapp_mobile_number",
+    }
+
+    invalid_fields = set(payload.keys()) - allowed_fields
+
+    if invalid_fields:
+        frappe.throw(
+            "Unexpected fields received: "
+            + ", ".join(sorted(invalid_fields))
+        )
+
+    # -----------------------------------------
+    # Read and normalize submitted values
+    # -----------------------------------------
+
+    name1 = str(payload.get("name1") or "").strip()
+    email = str(payload.get("email") or "").strip().lower()
+    mobile_number = str(payload.get("mobile_number") or "").strip()
+    whatsapp_mobile_number = str(
+        payload.get("whatsapp_mobile_number") or ""
+    ).strip()
+
+    is_whatsapp = payload.get("is_whatsapp")
+
+    if isinstance(is_whatsapp, str):
+        is_whatsapp = is_whatsapp.strip().lower() in (
+            "1", "true", "yes", "on"
+        )
+    else:
+        is_whatsapp = bool(is_whatsapp)
+
+    # -----------------------------------------
+    # Basic validation
+    # -----------------------------------------
+
+    if not name1:
+        frappe.throw("Please enter your name.")
+
+    if not email:
+        frappe.throw("Please enter your email address.")
+
+    if not validate_email_address(email, throw=False):
+        frappe.throw("Please enter a valid email address.")
+
+    if not mobile_number:
+        frappe.throw("Please enter your mobile number.")
+
+    # Validate phone number format while allowing
+    # spaces, +, hyphens and brackets.
+    # -----------------------------------------
+# Validate and normalize Indian mobile numbers
+# -----------------------------------------
+
+    def validate_phone(value, label, required=False):
+
+        if not value:
+            if required:
+                frappe.throw(f"Please enter your {label}.")
+            return None
+
+        value = str(value).strip()
+
+        pattern = r"^(?:\+91-?)?([6-9][0-9]{9})$"
+
+        match = re.fullmatch(pattern, value)
+
+        if not match:
+            frappe.throw(
+                f"Please enter a valid Indian {label} "
+                "(10 digits or +91-XXXXXXXXXX)."
+            )
+
+        # Always save in +91-XXXXXXXXXX format.
+        return "+91-" + match.group(1)
+
+
+    mobile_number = validate_phone(
+        mobile_number,
+        "mobile number",
+        required=True
+    )
+
+    whatsapp_mobile_number = validate_phone(
+        whatsapp_mobile_number,
+        "WhatsApp mobile number"
+    )
+
+    # When Is WhatsApp is checked, use the mobile number.
+    if is_whatsapp:
+        whatsapp_mobile_number = mobile_number
+
+    # If both numbers match, automatically mark Is WhatsApp.
+    elif whatsapp_mobile_number:
+        mobile_digits = re.sub(r"\D", "", mobile_number)
+        whatsapp_digits = re.sub(
+            r"\D", "", whatsapp_mobile_number
+        )
+
+        if mobile_digits == whatsapp_digits:
+            is_whatsapp = True
+
+    # -----------------------------------------
+    # Create Register Clients record
+    # -----------------------------------------
+
+    doc = frappe.get_doc({
+        "doctype": "Register Clients",
+        "name1": name1,
+        "email": email,
+        "mobile_number": mobile_number,
+        "is_whatsapp": 1 if is_whatsapp else 0,
+        "whatsapp_mobile_number": (
+            whatsapp_mobile_number or None
+        ),
+    })
+
+    doc.insert(ignore_permissions=True)
+
+    return {
+        "success": True,
+        "name": doc.name,
+        "message": "Registration completed successfully."
+    }
+
+
+
 
 
 
