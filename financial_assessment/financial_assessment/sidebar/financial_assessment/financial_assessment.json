@@ -348,10 +348,25 @@
    "open_in_new_tab": 1,
    "show_arrow": 0,
    "type": "Link",
-   "url": "https://jeseensfinserv.frappe.cloud/financial-assessment"
+   "url": "https://jeseensfinserv.digiopenservices.com/financial-assessment"
+  },
+  {
+   "added": 0,
+   "child": 0,
+   "collapsible": 1,
+   "hidden": 0,
+   "indent": 0,
+   "is_default_module": 0,
+   "keep_closed": 0,
+   "label": "Register Clients",
+   "link_to": "Register Clients",
+   "link_type": "DocType",
+   "open_in_new_tab": 1,
+   "show_arrow": 0,
+   "type": "Link"
   }
  ],
- "modified": "2026-12-16 14:57:21.377410",
+ "modified": "2026-12-18 16:17:47.788821",
  "modified_by": "Administrator",
  "module": "Financial Assessment",
  "name": "Financial Assessment",
