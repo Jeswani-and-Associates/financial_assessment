@@ -3236,11 +3236,77 @@ def register_new_client(data=None):
         "message": "Registration completed successfully."
     }
 
+# Add to financial_assessment/financial_assessment/api/website.py
+#
+# One-time site setting (client ID from Google Cloud Console):
+#   bench --site <yoursite> set-config google_client_id "XXXX.apps.googleusercontent.com"
+
+import frappe
+from frappe.rate_limiter import rate_limit
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token
+
+REGISTER_DOCTYPE = "Register Clients"
 
 
+def _issue_verification_token(email):
+    """Return the SAME short-lived token that verify_existing_client_otp returns.
+
+    Copy the token-creation lines from your verify_existing_client_otp function
+    into this body. While it returns None, the page falls back to the normal
+    OTP step, so nothing breaks.
+    """
+    return None
 
 
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=10, seconds=60)
+def register_with_google(credential):
+    client_id = frappe.conf.get("google_client_id")
 
+    if not client_id:
+        return {"success": False, "message": "Google sign-in is not configured."}
 
+    # Verify signature, issuer, audience and expiry on the server.
+    try:
+        info = id_token.verify_oauth2_token(
+            credential, google_requests.Request(), client_id
+        )
+    except ValueError:
+        return {
+            "success": False,
+            "message": "Google sign-in could not be verified. Please try again.",
+        }
 
+    if not info.get("email_verified"):
+        return {
+            "success": False,
+            "message": "Your Google email address is not verified.",
+        }
 
+    email = (info.get("email") or "").strip().lower()
+    full_name = (info.get("name") or email.split("@")[0]).strip()
+
+    existing = frappe.db.get_value(REGISTER_DOCTYPE, {"email": email}, "name")
+    is_new = not existing
+
+    if is_new:
+        doc = frappe.get_doc(
+            {
+                "doctype": REGISTER_DOCTYPE,
+                "name1": full_name,
+                "email": email,
+                "is_whatsapp": 0,
+            }
+        )
+        # Google does not share a phone number, so mobile stays empty.
+        doc.insert(ignore_permissions=True, ignore_mandatory=True)
+        frappe.db.commit()
+
+    return {
+        "success": True,
+        "is_new": is_new,
+        "email": email,
+        "name": full_name,
+        "verification_token": _issue_verification_token(email),
+    }
